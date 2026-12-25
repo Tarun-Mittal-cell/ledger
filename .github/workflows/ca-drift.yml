@@ -1,0 +1,34 @@
+name: Certus drift
+on:
+  pull_request_target:
+    # External forks require a separate trust review.
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open PR number
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+concurrency:
+  group: certus-drift-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/certus
+      - name: Compare two commit-bound reports and update the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        run: node .github/certus/run.mjs "$GITHUB_REPOSITORY" "$PR_NUMBER"
