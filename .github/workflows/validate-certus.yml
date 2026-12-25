@@ -1,0 +1,28 @@
+name: Ledger drift validation
+on:
+  push:
+    branches: [certus/ledger-drift-validation-1]
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: [2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a380cf2b943be5db714ef3a6143291cd24e18c33
+          persist-credentials: false
+          sparse-checkout: .github/certus
+      - run: node --test .github/certus/drift.test.mjs
+      - name: Run Certus drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ matrix.pr }}
+        run: node .github/certus/run.mjs "$GITHUB_REPOSITORY" "$PR_NUMBER"
