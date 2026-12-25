@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: a380cf2b943be5db714ef3a6143291cd24e18c33
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: .github/certus
       - run: node --test .github/certus/drift.test.mjs

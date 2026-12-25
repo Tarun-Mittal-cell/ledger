@@ -8,4 +8,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3-venv &&
 USER node
 ENV HOME=/tmp/home GOTOOLCHAIN=local CERTUS_DASHBOARD_SYNC=false
 WORKDIR /repo
-ENTRYPOINT ["sh","-ec","mkdir -p /tmp/home; git config --global --add safe.directory /repo; certus scan . --no-clone --output /tmp/report.json >/tmp/log 2>&1; cat /tmp/report.json"]
+COPY scan.sh /opt/scan.sh
+ENTRYPOINT ["sh","/opt/scan.sh"]
